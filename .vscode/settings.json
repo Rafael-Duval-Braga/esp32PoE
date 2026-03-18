@@ -1,10 +1,11 @@
 {
   "C_Cpp.intelliSenseEngine": "default",
   "idf.openOcdConfigs": [
-    "board/esp32-wrover-kit-3.3v.cfg"
+    "interface/ftdi/esp32_devkitj_v1.cfg",
+    "target/esp32.cfg"
   ],
-  "idf.port": "detect",
-  "idf.currentSetup": "/home/rafael/esp/esp-idf",
+  "idf.port": "/dev/ttyUSB0",
+  "idf.currentSetup": "/home/rafael/.espressif/v5.5.2/esp-idf",
   "idf.customExtraVars": {
     "IDF_TARGET": "esp32"
   },
@@ -13,5 +14,6 @@
     "--background-index",
     "--query-driver=**",
     "--compile-commands-dir=/home/rafael/Documentos/aulas/gedre/esp32PoE/sample_project/build"
-  ]
+  ],
+  "idf.flashType": "UART"
 }
