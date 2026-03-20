@@ -5,7 +5,7 @@
 #include "freertos/task.h"
 
 // Definições do PWM
-#define LEDC_GPIO              15
+#define LEDC_GPIO              2
 #define LEDC_SPEED_MODE        LEDC_LOW_SPEED_MODE
 #define LEDC_CHANNEL           LEDC_CHANNEL_0
 #define LEDC_TIMER             LEDC_TIMER_0
