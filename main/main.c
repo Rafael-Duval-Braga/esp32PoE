@@ -1,57 +1,74 @@
-#include <stdio.h>
+
+//fonte para arender ledc: https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/ledc.html
+//video que explica: https://www.youtube.com/live/FgB_9SosZ0U?si=B82OHgjBjtcl9bQM
+//playlist para esp32 https://youtube.com/playlist?list=PLEkoGrN4bx1DlrowRkUy2ivQxSrXEQTtJ&si=4wp-YuwPJ8v2TNb5
+
+
+#include <stdio.h> 
 #include "driver/ledc.h"
 #include "esp_err.h"
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
 
-// Definições do PWM
-#define LEDC_GPIO              2
-#define LEDC_SPEED_MODE        LEDC_LOW_SPEED_MODE
-#define LEDC_CHANNEL           LEDC_CHANNEL_0
-#define LEDC_TIMER             LEDC_TIMER_0
-#define LEDC_DUTY_RES          LEDC_TIMER_13_BIT
-#define LEDC_FREQUENCY         5000
+
+// -- Mapeamento de HW
+#define LEDC_TIMER      LEDC_TIMER_0        //ultiliza timero0
+#define LEDC_MODE       LEDC_LOW_SPEED_MODE //modo de baixa velocidade
+#define LEDC_OUTPUT_IO  (14)                //saida no gpio 13
+#define LEDC_CHANNEL    LEDC_CHANNEL_0      //canal ultilizado 0
+#define LEDC_DUTY_RES   LEDC_TIMER_13_BIT   //set duty resolution to 13 bits, as 2^13 = 8192, so the range of duty will be [0, 8191]
+#define LEDC_DUTY       (4095)              //50% do duty (4095 é o valor máximo para 13 bits, ou seja, 8191, então 50% é 4095)
+#define LEDC_FREQUENCY  (5000)              //frequencia de 5 kHz
+
+
+
+
+// -- desenvolvimento das funcoes
+
+void pwm_init(void)
+{
+
+    ledc_timer_config_t pwm_timer = {
+
+        .speed_mode         = LEDC_MODE,            
+        .timer_num          = LEDC_TIMER,           
+        .duty_resolution    = LEDC_DUTY_RES,        
+        .freq_hz            = LEDC_FREQUENCY,       
+        .clk_cfg            = LEDC_AUTO_CLK         //configuração automática do clock
+
+    };
+    ESP_ERROR_CHECK(ledc_timer_config(&pwm_timer));
+
+
+    ledc_channel_config_t pwm_ch = {
+
+        .speed_mode     = LEDC_MODE,                
+        .channel        = LEDC_CHANNEL,             
+        .timer_sel      = LEDC_TIMER,               
+        .intr_type      = LEDC_INTR_DISABLE,        //desabilita interrupção
+        .gpio_num       = LEDC_OUTPUT_IO,           
+        .duty           = 0,                        //duty inicial de 0
+        .hpoint         = 0                         //hpoint inicial de 0
+    
+    };
+    ESP_ERROR_CHECK(ledc_channel_config(&pwm_ch));
+
+
+}   //end pwm_init
 
 void app_main(void)
 {
-    // Timer
-    ledc_timer_config_t ledc_timer = {
-        .speed_mode       = LEDC_SPEED_MODE,
-        .timer_num        = LEDC_TIMER,
-        .duty_resolution  = LEDC_DUTY_RES,
-        .freq_hz          = LEDC_FREQUENCY,
-        .clk_cfg          = LEDC_AUTO_CLK
-    };
-    ledc_timer_config(&ledc_timer);
 
-    // Canal
-    ledc_channel_config_t ledc_channel = {
-        .speed_mode     = LEDC_SPEED_MODE,
-        .channel        = LEDC_CHANNEL,
-        .timer_sel      = LEDC_TIMER,
-        .intr_type      = LEDC_INTR_DISABLE,
-        .gpio_num       = LEDC_GPIO,
-        .duty           = 0,
-        .hpoint         = 0
-    };
-    ledc_channel_config(&ledc_channel);
+    //chama a funcao de inicialização do pwm
+    pwm_init();
 
-    printf("PWM Iniciado no GPIO %d\n", LEDC_GPIO);
+    //seta o duty para 50% 
+    ESP_ERROR_CHECK(ledc_set_duty(LEDC_MODE, LEDC_CHANNEL, LEDC_DUTY)); 
 
-    while (1) {
+    //atualiza o duty para o valor definido acima
+    ESP_ERROR_CHECK(ledc_update_duty(LEDC_MODE, LEDC_CHANNEL)); 
 
-        // Fade IN (aumenta brilho)
-        for (int i = 0; i < 8192; i += 100) {
-            ledc_set_duty(LEDC_SPEED_MODE, LEDC_CHANNEL, i);
-            ledc_update_duty(LEDC_SPEED_MODE, LEDC_CHANNEL);
-            vTaskDelay(pdMS_TO_TICKS(10));
-        }
-
-        // Fade OUT (diminui brilho)
-        for (int i = 8191; i > 0; i -= 100) {
-            ledc_set_duty(LEDC_SPEED_MODE, LEDC_CHANNEL, i);
-            ledc_update_duty(LEDC_SPEED_MODE, LEDC_CHANNEL);
-            vTaskDelay(pdMS_TO_TICKS(10));
-        }
+    while(1) {
+        //loop infinito para manter o programa rodando
     }
-}
+
+
+}   //end main
