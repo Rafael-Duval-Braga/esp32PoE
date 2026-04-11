@@ -6,6 +6,8 @@
 //Proximo passo: implementar controle de duty cycle de acordo com um valor analogico lido de um potenciometro.
 
 //Objetivo principal: realizar um controle de um buck converter com current-control-mode.
+//Fontes current-mode: https://www.ti.com/lit/an/snva555/snva555.pdf?ts=1775804405435
+//https://www.youtube.com/watch?v=foSPHrgH7jA
 
 
 #include <stdio.h> 
