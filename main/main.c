@@ -3,6 +3,10 @@
 //video que explica: https://www.youtube.com/live/FgB_9SosZ0U?si=B82OHgjBjtcl9bQM
 //playlist para esp32 https://youtube.com/playlist?list=PLEkoGrN4bx1DlrowRkUy2ivQxSrXEQTtJ&si=4wp-YuwPJ8v2TNb5
 
+//Proximo passo: implementar controle de duty cycle de acordo com um valor analogico lido de um potenciometro.
+
+//Objetivo principal: realizar um controle de um buck converter com current-control-mode.
+
 
 #include <stdio.h> 
 #include "driver/ledc.h"
